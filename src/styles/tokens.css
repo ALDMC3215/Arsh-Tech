@@ -1,0 +1,63 @@
+@font-face {
+  font-family: 'Vazirmatn Variable';
+  src: url('/fonts/Vazirmatn-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Typography */
+  --font-sans: 'Vazirmatn Variable', Tahoma, sans-serif;
+
+  /* Brand Identity — Arsh Tech (70% Royal Indigo / 30% Warm Gold) */
+  --brand-indigo: #2c2b7c;
+  --brand-indigo-dark: #1d1c56;
+  --brand-indigo-mid: #4140a3;
+  --brand-indigo-soft: #f2f3fb;
+  --brand-indigo-tint: #dfe2f5;
+
+  --brand-gold: #ffc20e;
+  --brand-gold-deep: #e0a400;
+  --brand-gold-soft: #fff9e6;
+  --brand-gold-border: #f0d06a;
+  --brand-gold-ink: #6a4a00;
+
+  /* Clean Architectural White Space Ground */
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f6f7fb;
+  --bg-media: #f3f4f8;
+
+  /* Ink & High-Contrast Typography */
+  --ink-primary: #141332;
+  --ink-secondary: #4a4b68;
+  --ink-muted: #6c6e8a;
+
+  /* Whisper-thin Hairlines & Soft Elevation */
+  --border-subtle: #e7e9f2;
+  --border-strong: #c8cde2;
+  --shadow-sm: 0 2px 10px rgba(20, 19, 50, 0.04);
+  --shadow-md: 0 14px 36px rgba(24, 23, 74, 0.07);
+  --shadow-lg: 0 24px 52px rgba(24, 23, 74, 0.12);
+
+  /* Semantic Statuses */
+  --ok-bg: #ecf8f3;
+  --ok-ink: #0f6b49;
+  --ok-border: #bfe6d5;
+
+  --warn-bg: #fff9e6;
+  --warn-ink: #6d4c00;
+  --warn-border: #f0cf65;
+
+  --err-bg: #fef0f2;
+  --err-ink: #a41d36;
+  --err-border: #f4c2cb;
+
+  /* Geometry & Motion */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

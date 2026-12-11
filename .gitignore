@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+*.local
+*.log
+پروژه تستی.pdf
+arsh-local-preview.html
+public/fonts/yekan-bakh/
