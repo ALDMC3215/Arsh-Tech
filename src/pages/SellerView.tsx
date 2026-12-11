@@ -66,7 +66,7 @@ export function SellerView({
   return (
     <div ref={revealRef} className="page-section">
       <div className="page-top-bar">
-        <button type="button" className="btn btn-quiet" onClick={() => onNavigate({ type: 'home' })}>
+        <button type="button" className="btn btn-quiet" onClick={() => onNavigate({ type: 'catalog' })}>
           <ArrowRight size={16} aria-hidden="true" />
           بازگشت به فروشگاه
         </button>
@@ -85,7 +85,7 @@ export function SellerView({
             به‌صورت آزمایشی ثبت شد.
           </p>
           <div className="success-actions">
-            <button type="button" className="btn btn-primary" onClick={() => onNavigate({ type: 'home' })}>
+            <button type="button" className="btn btn-primary" onClick={() => onNavigate({ type: 'catalog' })}>
               بازگشت به فروشگاه
             </button>
           </div>

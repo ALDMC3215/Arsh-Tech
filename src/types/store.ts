@@ -118,6 +118,8 @@ export type AuthDestination = 'account' | 'checkout';
 
 export type RouteView =
   | { type: 'home' }
+  | { type: 'catalog'; category?: CategoryId; query?: string; creditOnly?: boolean; offersOnly?: boolean; availableOnly?: boolean; sort?: SortOrder }
+  | { type: 'not-found' }
   | { type: 'product'; productId: string }
   | { type: 'compare' }
   | { type: 'cart' }

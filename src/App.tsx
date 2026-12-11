@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowLeftRight, X } from 'lucide-react';
 import {
   defaultDemoAddresses,
-  filterCatalogProducts,
   getCartLines,
   products,
   readStoredCart,
@@ -17,6 +16,9 @@ import { StoreFooter } from './components/layout/StoreFooter';
 import { StoreHeader } from './components/layout/StoreHeader';
 import { AccountView } from './pages/AccountView';
 import { CatalogView } from './pages/CatalogView';
+import { StorefrontHome } from './pages/StorefrontHome';
+import { StoreLink } from './components/ui/StoreLink';
+import { readRoute, routeHref } from './lib/routes';
 import {
   AuthView,
   CartView,
@@ -31,23 +33,16 @@ import type {
   AccountTab,
   AddressItem,
   CartMap,
-  CategoryId,
   Order,
   PaymentMethod,
   Product,
   RouteView,
   SellerApplication,
-  SortOrder,
   UserProfile,
 } from './types/store';
 
 export function App() {
-  const [view, setView] = useState<RouteView>({ type: 'home' });
-  const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>('all');
-  const [query, setQuery] = useState('');
-  const [creditOnly, setCreditOnly] = useState(false);
-  const [offersOnly, setOffersOnly] = useState(false);
-  const [sort, setSort] = useState<SortOrder>('featured');
+  const [view, setView] = useState<RouteView>(() => readRoute(window.location));
 
   const [cart, setCart] = useState<CartMap>(readStoredCart);
   const [comparison, setComparison] = useState<Product[]>([]);
@@ -66,55 +61,45 @@ export function App() {
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  const filteredProducts = useMemo(
-    () => filterCatalogProducts(selectedCategory, query, creditOnly, offersOnly, sort),
-    [selectedCategory, query, creditOnly, offersOnly, sort]
-  );
-
   const cartLines = useMemo(() => getCartLines(cart), [cart]);
   const cartCount = useMemo(
     () => Object.values(cart).reduce((sum, qty) => sum + qty, 0),
     [cart]
   );
 
-  function navigate(nextView: RouteView) {
-    if (nextView.type !== 'seller-success') {
-      setLastSellerApp(null);
+  useEffect(() => {
+    function onBackOrForward() { setView(readRoute(window.location)); }
+    window.addEventListener('popstate', onBackOrForward);
+    return () => window.removeEventListener('popstate', onBackOrForward);
+  }, []);
+
+  useEffect(() => {
+    const title = document.querySelector<HTMLHeadingElement>('main h1')?.textContent?.trim();
+    document.title = view.type === 'home' || !title ? 'عرش تک | فروشگاه و خرید اعتباری' : title + ' | عرش تک';
+  }, [view]);
+
+  function navigate(nextView: RouteView, resetScroll = true) {
+    const target = routeHref(nextView);
+    if (target !== window.location.pathname + window.location.search) {
+      window.history.pushState(null, '', target);
     }
     setView(nextView);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function handleSelectCategory(cat: CategoryId | 'all') {
-    setSelectedCategory(cat);
-    setQuery('');
-    if (view.type !== 'home') {
-      setView({ type: 'home' });
-      window.setTimeout(() => {
-        document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
+    if (resetScroll) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (nextView.type === 'home' || nextView.type === 'catalog' || nextView.type === 'product' || nextView.type === 'guide') {
+        window.requestAnimationFrame(() => {
+          const heading = document.querySelector<HTMLHeadingElement>('main h1');
+          if (heading) {
+            heading.tabIndex = -1;
+            heading.focus({ preventScroll: true });
+          }
+        });
+      }
     }
   }
 
   function handleSearch(value: string) {
-    setSelectedCategory('all');
-    setQuery(value.trim());
-    if (view.type !== 'home') {
-      setView({ type: 'home' });
-      window.setTimeout(() => {
-        document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    } else if (value.trim()) {
-      document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
-
-  function handleResetFilters() {
-    setSelectedCategory('all');
-    setQuery('');
-    setCreditOnly(false);
-    setOffersOnly(false);
-    setSort('featured');
+    navigate({ type: 'catalog', query: value.trim().slice(0, 120) });
   }
 
   function changeCartQuantity(productId: string, delta: number) {
@@ -227,27 +212,7 @@ export function App() {
   function renderMainContent() {
     if (view.type === 'product') {
       const product = products.find((p) => p.id === view.productId);
-      if (!product) {
-        return (
-          <CatalogView
-            selectedCategory={selectedCategory}
-            query={query}
-            creditOnly={creditOnly}
-            offersOnly={offersOnly}
-            sort={sort}
-            filteredProducts={filteredProducts}
-            comparison={comparison}
-            cart={cart}
-            onSelectCategory={handleSelectCategory}
-            onToggleCreditOnly={setCreditOnly}
-            onToggleOffersOnly={setOffersOnly}
-            onChangeSort={setSort}
-            onResetFilters={handleResetFilters}
-            onToggleCompare={handleToggleCompare}
-            onNavigate={navigate}
-          />
-        );
-      }
+      if (!product) return <MissingPage navigate={navigate} />;
       return (
         <ProductDetailView
           product={product}
@@ -381,9 +346,9 @@ export function App() {
           orders={orders}
           activeTab={view.tab ?? 'orders'}
           selectedOrderId={view.orderId}
-          onChangeTab={(tab: AccountTab) => setView({ type: 'account', tab, orderId: undefined })}
+          onChangeTab={(tab: AccountTab) => navigate({ type: 'account', tab }, false)}
           onSelectOrder={(orderId?: number) =>
-            setView({ type: 'account', tab: 'orders', orderId })
+            navigate({ type: 'account', tab: 'orders', orderId }, false)
           }
           onUpdateProfile={setProfile}
           onSignOut={() => {
@@ -402,7 +367,7 @@ export function App() {
           submittedApplication={lastSellerApp}
           onSubmitApplication={(app) => {
             setLastSellerApp(app);
-            setView({ type: 'seller-success', applicationId: app.id });
+            navigate({ type: 'seller-success', applicationId: app.id });
           }}
           onNavigate={navigate}
         />
@@ -413,15 +378,7 @@ export function App() {
       return (
         <CreditGuideView
           onNavigate={navigate}
-          onExploreCreditProducts={() => {
-            setCreditOnly(true);
-            setSelectedCategory('all');
-            setQuery('');
-            navigate({ type: 'home' });
-            window.setTimeout(() => {
-              document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 80);
-          }}
+          onExploreCreditProducts={() => navigate({ type: 'catalog', creditOnly: true })}
         />
       );
     }
@@ -430,29 +387,20 @@ export function App() {
       return <InfoTopicView topic={view.topic} onNavigate={navigate} />;
     }
 
-    return (
-      <CatalogView
-        selectedCategory={selectedCategory}
-        query={query}
-        creditOnly={creditOnly}
-        offersOnly={offersOnly}
-        sort={sort}
-        filteredProducts={filteredProducts}
-        comparison={comparison}
-        cart={cart}
-        onSelectCategory={handleSelectCategory}
-        onToggleCreditOnly={setCreditOnly}
-        onToggleOffersOnly={setOffersOnly}
-        onChangeSort={setSort}
-        onResetFilters={handleResetFilters}
-        onToggleCompare={handleToggleCompare}
-        onNavigate={navigate}
-      />
-    );
+    if (view.type === 'catalog') {
+      return (
+        <CatalogView key={view.category ?? (view.query ? 'search' : 'shop')} route={view} comparison={comparison}
+          onToggleCompare={handleToggleCompare} onUpdateFilters={next => navigate(next, false)} onNavigate={navigate} />
+      );
+    }
+    if (view.type === 'home') {
+      return <StorefrontHome comparison={comparison} onToggleCompare={handleToggleCompare} onNavigate={navigate} />;
+    }
+    return <MissingPage navigate={navigate} />;
   }
 
   const showCompareBar =
-    comparison.length > 0 && (view.type === 'home' || view.type === 'product');
+    comparison.length > 0 && (view.type === 'home' || view.type === 'product' || view.type === 'catalog');
 
   return (
     <div id="top" className="app-shell">
@@ -462,11 +410,10 @@ export function App() {
 
       <StoreHeader
         cartCount={cartCount}
-        query={query}
-        activeCategory={selectedCategory}
+        query={view.type === 'catalog' ? view.query ?? '' : ''}
+        currentView={view}
         profile={profile}
         onSearch={handleSearch}
-        onSelectCategory={handleSelectCategory}
         onNavigate={navigate}
       />
 
@@ -517,6 +464,16 @@ export function App() {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+function MissingPage({ navigate }: { navigate: (route: RouteView) => void }) {
+  return (
+    <div className="market-empty market-missing">
+      <h1>این صفحه در دسترس نیست</h1>
+      <p>می‌توانید از فروشگاه دوباره محصول یا دسته‌بندی را پیدا کنید.</p>
+      <StoreLink to={{ type: 'catalog' }} navigate={navigate}>بازگشت به فروشگاه</StoreLink>
     </div>
   );
 }

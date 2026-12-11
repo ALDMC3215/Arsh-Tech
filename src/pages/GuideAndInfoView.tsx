@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Calculator, CreditCard, Info } from 'lucide-react';
-import { infoTopics } from '../data/catalog';
+import { infoTopics, products } from '../data/catalog';
+import { HeroSplitVisualizer } from '../components/hero/HeroSplitVisualizer';
 import { useViewReveal } from '../lib/motion';
 import { formatMoney, formatNumber } from '../lib/pricing';
 import { CreditBreakdownTable } from '../components/ui/CreditBreakdownTable';
@@ -14,11 +15,12 @@ interface GuideViewProps {
 export function CreditGuideView({ onNavigate, onExploreCreditProducts }: GuideViewProps) {
   const revealRef = useViewReveal<HTMLDivElement>('guide');
   const [samplePrice, setSamplePrice] = useState(32900000);
+  const [showExample, setShowExample] = useState(false);
 
   return (
     <div ref={revealRef} className="page-section">
       <div className="page-top-bar">
-        <button type="button" className="btn btn-quiet" onClick={() => onNavigate({ type: 'home' })}>
+        <button type="button" className="btn btn-quiet" onClick={() => onNavigate({ type: 'catalog' })}>
           <ArrowRight size={16} aria-hidden="true" />
           بازگشت به فروشگاه
         </button>
@@ -91,6 +93,10 @@ export function CreditGuideView({ onNavigate, onExploreCreditProducts }: GuideVi
 
         <CreditBreakdownTable cashPrice={samplePrice} showCashRow title="نتیجه محاسبه با فرمول دمو" />
       </section>
+      <details className="market-credit-example" onToggle={event => setShowExample(event.currentTarget.open)}>
+        <summary>دیدن نمونه تصویری خرید نقدی و اعتباری</summary>
+        {showExample && <HeroSplitVisualizer featuredProduct={products[0]} onInspectFeatured={product => onNavigate({ type: 'product', productId: product.id })} />}
+      </details>
     </div>
   );
 }
@@ -107,7 +113,7 @@ export function InfoTopicView({ topic, onNavigate }: InfoViewProps) {
   return (
     <div ref={revealRef} className="page-section">
       <div className="page-top-bar">
-        <button type="button" className="btn btn-quiet" onClick={() => onNavigate({ type: 'home' })}>
+        <button type="button" className="btn btn-quiet" onClick={() => onNavigate({ type: 'catalog' })}>
           <ArrowRight size={16} aria-hidden="true" />
           بازگشت به فروشگاه
         </button>
@@ -131,7 +137,7 @@ export function InfoTopicView({ topic, onNavigate }: InfoViewProps) {
         <div className="demo-info-banner">{data.note}</div>
 
         <div className="info-article-actions">
-          <button type="button" className="btn btn-primary" onClick={() => onNavigate({ type: 'home' })}>
+          <button type="button" className="btn btn-primary" onClick={() => onNavigate({ type: 'catalog' })}>
             مشاهده ویترین محصولات
             <ArrowLeft size={16} aria-hidden="true" />
           </button>

@@ -19,84 +19,21 @@ export function useStaggerEntrance<T extends HTMLElement>(triggerKey?: string) {
 
     const anim = anime({
       targets,
-      opacity: [0, 1],
-      translateY: [16, 0],
-      duration: 520,
-      delay: anime.stagger(65),
+      translateY: [7, 0],
+      duration: 300,
+      delay: anime.stagger(35),
       easing: 'easeOutCubic',
     });
 
     return () => {
       anim.pause();
       targets.forEach((el) => {
-        el.style.opacity = '';
         el.style.transform = '';
       });
     };
   }, [triggerKey]);
 
   return rootRef;
-}
-
-/**
- * Live scroll-triggered reveal for sections & product grids as the user scrolls down.
- */
-export function useScrollReveal<T extends HTMLElement>(dependencyKey?: string) {
-  const containerRef = useRef<T>(null);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container || prefersReducedMotion()) return;
-
-    const elements = [...container.querySelectorAll<HTMLElement>('[data-reveal]')];
-    if (!elements.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleTargets: HTMLElement[] = [];
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const el = entry.target as HTMLElement;
-            visibleTargets.push(el);
-            observer.unobserve(el);
-          }
-        });
-
-        if (visibleTargets.length > 0) {
-          anime({
-            targets: visibleTargets,
-            opacity: [0, 1],
-            translateY: [20, 0],
-            duration: 500,
-            delay: anime.stagger(55),
-            easing: 'easeOutCubic',
-          });
-        }
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
-    );
-
-    elements.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.92) {
-        // Already in initial viewport
-        el.style.opacity = '1';
-      } else {
-        el.style.opacity = '0';
-        observer.observe(el);
-      }
-    });
-
-    return () => {
-      observer.disconnect();
-      elements.forEach((el) => {
-        el.style.opacity = '';
-        el.style.transform = '';
-      });
-    };
-  }, [dependencyKey]);
-
-  return containerRef;
 }
 
 /**

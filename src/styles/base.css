@@ -79,7 +79,7 @@ svg {
 }
 
 .container {
-  width: min(1240px, calc(100% - 40px));
+  width: min(1200px, calc(100% - 64px));
   margin-inline: auto;
 }
 
@@ -125,7 +125,7 @@ svg {
 
 @media (max-width: 720px) {
   .container {
-    width: calc(100% - 24px);
+    width: calc(100% - 32px);
   }
 }
 
@@ -138,4 +138,13 @@ svg {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

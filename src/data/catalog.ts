@@ -211,6 +211,14 @@ export const products: readonly Product[] = [
   },
 ];
 
+const productSearchAliases: Record<string, string> = {
+  galaxy: 'گلکسی گلکسی آ ۵۶ سامسونگ',
+  ideapad: 'آیدیاپد ایدیاپد لنوو لپتاپ',
+  headphones: 'هدفون هدست استودیو',
+  halfcoin: 'ربع سکه بهار آزادی',
+  laser: 'تراز لیزری',
+};
+
 export function filterCatalogProducts(
   category: CategoryId | 'all',
   query: string,
@@ -223,7 +231,7 @@ export function filterCatalogProducts(
   const matches = products.filter((product) => {
     const categoryName = categories.find((item) => item.id === product.category)?.name ?? '';
     const searchable = normalizePersian(
-      [product.name, product.brand, product.spec, product.description, categoryName].join(' ')
+      [product.name, product.brand, product.spec, product.description, categoryName, productSearchAliases[product.id]].join(' ')
     );
 
     const matchesCategory = category === 'all' || product.category === category;

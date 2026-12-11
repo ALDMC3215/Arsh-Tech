@@ -57,7 +57,7 @@ export function CartView({
   return (
     <div ref={revealRef} className="page-section">
       <div className="page-top-bar">
-        <button type="button" className="btn btn-quiet" onClick={() => onNavigate({ type: 'home' })}>
+        <button type="button" className="btn btn-quiet" onClick={() => onNavigate({ type: 'catalog' })}>
           <ArrowRight size={16} aria-hidden="true" />
           بازگشت به فروشگاه (سبد حفظ می‌شود)
         </button>
@@ -79,7 +79,7 @@ export function CartView({
           <ShoppingBag size={36} aria-hidden="true" />
           <h2>سبد خرید شما خالی است</h2>
           <p>یک کالای مشمول اعتبار (مثل Galaxy A56) یا کالای نقدی (مثل پلاک پارسیان) به سبد اضافه کنید.</p>
-          <button type="button" className="btn btn-primary" onClick={() => onNavigate({ type: 'home' })}>
+          <button type="button" className="btn btn-primary" onClick={() => onNavigate({ type: 'catalog' })}>
             مشاهده محصولات فروشگاه
             <ArrowLeft size={16} aria-hidden="true" />
           </button>
@@ -291,6 +291,7 @@ export function AuthView({
   }
 
   const returnLabel = destination === 'checkout' ? 'تکمیل روش پرداخت و ثبت سفارش' : 'ورود به حساب کاربری';
+  const AuthHeading = destination === 'checkout' ? 'h2' : 'h1';
 
   return (
     <div ref={revealRef} className="page-section">
@@ -298,7 +299,7 @@ export function AuthView({
         <button
           type="button"
           className="btn btn-quiet"
-          onClick={() => onNavigate(destination === 'checkout' ? { type: 'cart' } : { type: 'home' })}
+          onClick={() => onNavigate(destination === 'checkout' ? { type: 'cart' } : { type: 'catalog' })}
         >
           <ArrowRight size={16} aria-hidden="true" />
           {destination === 'checkout' ? 'بازگشت به سبد خرید' : 'بازگشت به فروشگاه'}
@@ -323,9 +324,9 @@ export function AuthView({
           <div className="auth-card-head">
             <ShieldCheck size={24} aria-hidden="true" />
             <div>
-              <h1 id="auth-card-title">
+              <AuthHeading id="auth-card-title">
                 {mode === 'login' ? 'ورود آزمایشی به عرش تک' : 'تایید کد ورود آزمایشی'}
-              </h1>
+              </AuthHeading>
               <p>
                 {destination === 'checkout'
                   ? 'پس از تایید کد، مستقیم به مرحله انتخاب روش پرداخت هدایت می‌شوید.'
@@ -828,7 +829,7 @@ export function OrderSuccessView({
             مشاهده سفارش و پیش‌فاکتور در حساب کاربری
             <ArrowLeft size={18} aria-hidden="true" />
           </button>
-          <button type="button" className="btn btn-neutral btn-lg" onClick={() => onNavigate({ type: 'home' })}>
+          <button type="button" className="btn btn-neutral btn-lg" onClick={() => onNavigate({ type: 'catalog' })}>
             بازگشت به صفحه اصلی فروشگاه
           </button>
         </div>

@@ -26,7 +26,7 @@ export function CompareView({
   return (
     <div ref={revealRef} className="page-section">
       <div className="page-top-bar">
-        <button type="button" className="btn btn-quiet" onClick={() => onNavigate({ type: 'home' })}>
+        <button type="button" className="btn btn-quiet" onClick={() => onNavigate({ type: 'catalog' })}>
           <ArrowRight size={16} aria-hidden="true" />
           بازگشت به فروشگاه
         </button>
@@ -57,7 +57,7 @@ export function CompareView({
               : `فقط «${comparison[0].name}» انتخاب شده است`}
           </h3>
           <p>برای مقایسه کنار هم، حداقل ۲ کالا را از ویترین فروشگاه با دکمه مقایسه انتخاب کنید.</p>
-          <button type="button" className="btn btn-primary" onClick={() => onNavigate({ type: 'home' })}>
+          <button type="button" className="btn btn-primary" onClick={() => onNavigate({ type: 'catalog' })}>
             انتخاب کالا از فروشگاه
             <ArrowLeft size={16} aria-hidden="true" />
           </button>

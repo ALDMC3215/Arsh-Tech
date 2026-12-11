@@ -2,5 +2,16 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/shop", "destination": "/index.html" },
+    { "source": "/search", "destination": "/index.html" },
+    { "source": "/category/:slug", "destination": "/index.html" },
+    { "source": "/product/:slug", "destination": "/index.html" },
+    { "source": "/:page(cart|checkout|login|compare|credit-guide|sell|404)", "destination": "/index.html" },
+    { "source": "/account/:path*", "destination": "/index.html" },
+    { "source": "/order/:id", "destination": "/index.html" },
+    { "source": "/info/:topic", "destination": "/index.html" },
+    { "source": "/sell/confirmation", "destination": "/index.html" }
+  ],
   "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }]
 }

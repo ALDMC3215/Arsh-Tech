@@ -1,5 +1,6 @@
 import { BadgeCheck, Mail, MessageSquare, PhoneCall, Store } from 'lucide-react';
 import type { RouteView } from '../../types/store';
+import { StoreLink } from '../ui/StoreLink';
 import logo from '../../../arsh-logo.svg';
 
 interface StoreFooterProps {
@@ -25,24 +26,24 @@ export function StoreFooter({ onNavigate }: StoreFooterProps) {
           <h2>خرید و راهنما</h2>
           <ul>
             <li>
-              <button type="button" onClick={() => onNavigate({ type: 'guide' })}>
+              <StoreLink to={{ type: 'guide' }} navigate={onNavigate}>
                 راهنمای دریافت و استفاده از اعتبار
-              </button>
+              </StoreLink>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate({ type: 'info', topic: 'shipping' })}>
+              <StoreLink to={{ type: 'info', topic: 'shipping' }} navigate={onNavigate}>
                 شرایط ارسال، پرداخت و مرجوعی
-              </button>
+              </StoreLink>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate({ type: 'info', topic: 'rules' })}>
+              <StoreLink to={{ type: 'info', topic: 'rules' }} navigate={onNavigate}>
                 قوانین و مقررات استفاده از اعتبار
-              </button>
+              </StoreLink>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate({ type: 'compare' })}>
+              <StoreLink to={{ type: 'compare' }} navigate={onNavigate}>
                 جدول مقایسه کالاها
-              </button>
+              </StoreLink>
             </li>
           </ul>
         </div>
@@ -51,25 +52,25 @@ export function StoreFooter({ onNavigate }: StoreFooterProps) {
           <h2>عرش تک و همکاری</h2>
           <ul>
             <li>
-              <button type="button" onClick={() => onNavigate({ type: 'info', topic: 'about' })}>
+              <StoreLink to={{ type: 'info', topic: 'about' }} navigate={onNavigate}>
                 درباره عرش تک
-              </button>
+              </StoreLink>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate({ type: 'info', topic: 'support' })}>
+              <StoreLink to={{ type: 'info', topic: 'support' }} navigate={onNavigate}>
                 پشتیبانی و راه‌های ارتباطی
-              </button>
+              </StoreLink>
             </li>
             <li>
-              <button type="button" className="is-accent" onClick={() => onNavigate({ type: 'seller' })}>
+              <StoreLink className="is-accent" to={{ type: 'seller' }} navigate={onNavigate}>
                 <Store size={15} aria-hidden="true" />
                 فروشنده شوید (ثبت درخواست همکاری)
-              </button>
+              </StoreLink>
             </li>
             <li>
-              <button type="button" onClick={() => onNavigate({ type: 'info', topic: 'social' })}>
+              <StoreLink to={{ type: 'info', topic: 'social' }} navigate={onNavigate}>
                 شبکه‌های اجتماعی
-              </button>
+              </StoreLink>
             </li>
           </ul>
         </div>
