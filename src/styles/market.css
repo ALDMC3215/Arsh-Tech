@@ -121,6 +121,7 @@
   content:'';
   position:absolute;
   inset:0;
+  visibility:visible;
   border-radius:inherit;
   background:var(--skeleton-base,#e1e3f2) linear-gradient(105deg,transparent 35%,var(--skeleton-glint,#f7f7fd) 50%,transparent 65%) 100% 0 / 260% 100% no-repeat;
   pointer-events:none;
@@ -144,8 +145,8 @@
 .market-merch-item { display:grid; min-width:0; }
 /* Keep the card's own responsive layout while its content is concealed. */
 .market-merch-grid[aria-busy=true] :is(.merch-link,.merch-compare) { visibility:hidden; }
-.market-merch-grid[aria-busy=true] :is(.product-media,.merch-status,.merch-copy h3,.merch-copy p,.merch-stock,.merch-prices > div > *, .merch-compare) { position:relative; }
-.market-merch-grid[aria-busy=true] :is(.product-media,.merch-status,.merch-copy h3,.merch-copy p,.merch-stock,.merch-prices > div > *, .merch-compare)::before {
+.market-merch-grid[aria-busy=true] :is(.merch-status,.merch-copy h3,.merch-copy p,.merch-stock,.merch-prices > div > *, .merch-compare) { position:relative; }
+.market-merch-grid[aria-busy=true] :is(.merch-status,.merch-copy h3,.merch-copy p,.merch-stock,.merch-prices > div > *, .merch-compare)::before {
   content:'';
   position:absolute;
   visibility:visible;
@@ -157,7 +158,6 @@
   background:var(--skeleton-base) linear-gradient(105deg,transparent 35%,var(--skeleton-glint) 50%,transparent 65%) 100% 0 / 260% 100% no-repeat;
   pointer-events:none;
 }
-.market-merch-grid[aria-busy=true] .product-media::before { inset:0; width:100%; height:100%; border-radius:inherit; }
 .market-merch-grid[aria-busy=true] :is(.merch-status,.merch-stock)::before { width:min(70px,48%); }
 .market-merch-grid[aria-busy=true] .merch-copy p::before { width:63%; }
 .market-merch-grid[aria-busy=true] .merch-compare::before { inset-block-start:50%; translate:0 -50%; width:min(63px,100%); }
@@ -280,8 +280,8 @@
 .credit-guide-step > svg { margin-block-start:7px; color:#6554aa; }
 .credit-guide-calculator { padding:clamp(16px,3vw,36px); border:1px solid #e1dbf7; border-radius:20px; background:#f5f2ff; }
 .credit-guide-calculator-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.618fr); gap:clamp(18px,4vw,40px); align-items:start; margin-block-start:20px; }
-.credit-guide-calculator .calc-controls { gap:19px; color:var(--ink-secondary); }
-.credit-guide-calculator .calc-controls .btn { justify-self:start; }
+.credit-guide-calculator .calc-controls { min-width:0; gap:19px; color:var(--ink-secondary); }
+.credit-guide-calculator .calc-controls .btn { justify-self:start; max-width:100%; white-space:normal; text-align:start; }
 .credit-guide-calculator .breakdown-card { background:white; min-width:0; }
 .credit-guide-calculator .range-field label { display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px 10px; color:var(--market-ink); }
 .credit-guide-calculator .range-field strong { color:var(--market-indigo); }
