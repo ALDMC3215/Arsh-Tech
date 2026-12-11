@@ -8,17 +8,20 @@ interface ProductMediaProps {
 }
 
 export function ProductMedia({ product, variant = 'card' }: ProductMediaProps) {
-  const [failed, setFailed] = useState(false);
+  const [resolved, setResolved] = useState<{ image: string; failed: boolean }>();
+  const failed = resolved?.image === product.image && resolved.failed;
+  const loading = resolved?.image !== product.image;
 
   return (
-    <div className={`product-media variant-${variant} ${!product.available ? 'is-dimmed' : ''}`.trim()}>
+    <div className={`product-media variant-${variant}${!product.available ? ' is-dimmed' : ''}${loading ? ' is-loading' : ''}`}>
       {!failed ? (
         <img
           src={product.image}
           alt={product.name}
           loading={variant === 'detail' ? 'eager' : 'lazy'}
           decoding="async"
-          onError={() => setFailed(true)}
+          onLoad={() => setResolved({ image: product.image, failed: false })}
+          onError={() => setResolved({ image: product.image, failed: true })}
         />
       ) : (
         <div className="media-fallback" aria-hidden="true">

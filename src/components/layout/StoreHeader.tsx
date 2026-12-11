@@ -4,7 +4,6 @@ import { categories } from '../../data/catalog';
 import { formatNumber } from '../../lib/pricing';
 import { StoreLink } from '../ui/StoreLink';
 import type { RouteView, UserProfile } from '../../types/store';
-import logo from '../../../arsh-logo.svg';
 
 interface StoreHeaderProps {
   cartCount: number;
@@ -41,7 +40,7 @@ export function StoreHeader({ cartCount, query, currentView, profile, onSearch, 
       </div>
       <div className="container market-head">
         <StoreLink className="market-wordmark" to={{ type: 'home' }} navigate={onNavigate} aria-label="خانه عرش تک">
-          <img src={logo} width={130} height={40} alt="عرش تک" />
+          <img src="/arsh-logo.png" width={715} height={182} alt="عرش تک" />
         </StoreLink>
         <form className="market-search" role="search" onSubmit={search}>
           <button type="submit" aria-label="جست‌وجو"><Search size={20} /></button>

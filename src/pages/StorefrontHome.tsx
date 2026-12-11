@@ -6,6 +6,7 @@ import { StoreLink } from '../components/ui/StoreLink';
 import type { CategoryId, Product, RouteView } from '../types/store';
 
 const categoryImages: Record<CategoryId, string> = { digital: 'headphones', gold: 'coin', building: 'drill', home: 'ava', care: 'laser-care' };
+const creditSelection = ['ideapad', 'compact-drill-solo', 'ava-pair', 'laser-care'];
 
 interface Props {
   comparison: Product[];
@@ -15,7 +16,8 @@ interface Props {
 
 export function StorefrontHome({ comparison, onToggleCompare, onNavigate }: Props) {
   const entrance = useStaggerEntrance<HTMLDivElement>('storefront');
-  const offers = products.filter(product => product.offer && product.available).slice(0, 4);
+  const offers = products.filter(product => product.offer && product.available);
+  const creditProducts = products.filter(product => creditSelection.includes(product.id));
   return (
     <div className="market-home" ref={entrance}>
       <div className="market-feature">
@@ -55,7 +57,18 @@ export function StorefrontHome({ comparison, onToggleCompare, onNavigate }: Prop
           <h2 id="market-offers">پیشنهادهای ویژه</h2>
           <StoreLink to={{ type: 'catalog', offersOnly: true }} navigate={onNavigate}>همه پیشنهادها <ArrowLeft size={17} aria-hidden="true" /></StoreLink>
         </div>
-        <MerchandiseGrid className="market-offer-grid" products={offers} comparison={comparison} onCompare={onToggleCompare} navigate={onNavigate} />
+        <MerchandiseGrid className="market-offer-grid" products={offers} comparison={comparison} onCompare={onToggleCompare} navigate={onNavigate} carouselLabel="پیشنهادهای ویژه" />
+      </section>
+
+      <section className="market-section market-credit-selection" aria-labelledby="market-credit-selection">
+        <div className="market-section-head">
+          <div>
+            <h2 id="market-credit-selection">منتخب خرید اعتباری</h2>
+            <p>قیمت نقدی و مبلغ هر قسط رو کنار هم ببینید.</p>
+          </div>
+          <StoreLink to={{ type: 'catalog', creditOnly: true }} navigate={onNavigate}>همه کالاهای اعتباری <ArrowLeft size={17} aria-hidden="true" /></StoreLink>
+        </div>
+        <MerchandiseGrid className="market-offer-grid" products={creditProducts} comparison={comparison} onCompare={onToggleCompare} navigate={onNavigate} />
       </section>
 
       <div className="market-services">

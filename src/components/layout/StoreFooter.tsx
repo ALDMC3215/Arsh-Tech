@@ -1,7 +1,6 @@
 import { BadgeCheck, Mail, MessageSquare, PhoneCall, Store } from 'lucide-react';
 import type { RouteView } from '../../types/store';
 import { StoreLink } from '../ui/StoreLink';
-import logo from '../../../arsh-logo.svg';
 
 interface StoreFooterProps {
   onNavigate: (view: RouteView) => void;
@@ -12,7 +11,7 @@ export function StoreFooter({ onNavigate }: StoreFooterProps) {
     <footer className="site-footer">
       <div className="container footer-layout">
         <div className="footer-brand-col">
-          <img src={logo} alt="عرش تک" width={132} height={44} />
+          <img className="footer-wordmark" src="/arsh-logo.png" alt="عرش تک" width={715} height={182} loading="lazy" />
           <p>
             پلتفرم هوشمند فروشگاه و اعتباردهی عرش تک؛ مقایسه شفاف خرید نقدی و اقساطی در ۵ حوزه کالا و خدمات.
           </p>

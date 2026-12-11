@@ -79,7 +79,7 @@ svg {
 }
 
 .container {
-  width: min(1200px, calc(100% - 64px));
+  width: min(1272px, calc(100% - 56px));
   margin-inline: auto;
 }
 
@@ -110,7 +110,7 @@ svg {
 
 .main-content {
   flex: 1;
-  padding-bottom: 64px;
+  padding-bottom: clamp(80px, 8vw, 124px);
 }
 
 .spin-icon {
