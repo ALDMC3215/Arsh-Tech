@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Store } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChartNoAxesCombined, CreditCard, Loader2, Store, Wallet } from 'lucide-react';
 import { categories } from '../data/catalog';
 import { useViewReveal } from '../lib/motion';
 import { toLatinDigits } from '../lib/pricing';
@@ -93,16 +93,13 @@ export function SellerView({
       ) : (
         <div className="seller-layout">
           <div className="seller-intro">
-            <span className="flow-badge">همکاری با پذیرندگان عرش تک</span>
-            <h1>فروشنده شوید و با پشتوانه اعتبار بفروشید</h1>
-            <p>
-              فروشگاه‌ها، تامین‌کنندگان تجهیزات ساختمانی، گالری‌های مبلمان و کلینیک‌های زیبایی و درمانی می‌توانند از
-              بستر فروش نقدی و اعتباری عرش تک استفاده کنند.
-            </p>
+            <span className="partner-label"><Store size={20} aria-hidden="true" /> همکاری با عرش تک</span>
+            <h1>فروش نقدی و اعتباری،<br />در یک فروشگاه</h1>
+            <p>از فروشگاه لوازم دیجیتال تا کلینیک زیبایی، مشتری‌های شما می‌تونن هزینه‌ی کالا و خدمات رو نقدی یا قسطی پرداخت کنن.</p>
             <ul className="seller-benefits">
-              <li>نمایش شفاف شرایط نقدی و اقساطی روی کالاهای فروشگاه شما</li>
-              <li>تسویه ساختاریافته از طریق بانک‌ها و اعتباردهندگان همکار</li>
-              <li>مدیریت سفارش‌ها و پیگیری یکپارچه در پنل پذیرنده (در نسخه نهایی)</li>
+              <li><CreditCard aria-hidden="true" />نمایش مبلغ هر قسط کنار قیمت نقدی</li>
+              <li><Wallet aria-hidden="true" />تسویه از طریق اعتباردهنده‌های همکار</li>
+              <li><ChartNoAxesCombined aria-hidden="true" />پیگیری سفارش‌ها در پنل فروشنده</li>
             </ul>
           </div>
 
@@ -110,8 +107,8 @@ export function SellerView({
             <div className="auth-card-head">
               <Store size={24} aria-hidden="true" />
               <div>
-                <h2 id="seller-form-heading">فرم درخواست آزمایشی فروشندگی</h2>
-                <p>اطلاعات زیر صرفاً برای تست رابط کاربری ثبت می‌شود.</p>
+                <h2 id="seller-form-heading">درخواست فروشندگی</h2>
+                <p>این فرم آزمایشیه و اطلاعاتتون برای کسی ارسال نمی‌شه.</p>
               </div>
             </div>
 
@@ -134,7 +131,7 @@ export function SellerView({
 
               <div className="two-col-fields">
                 <label className="form-field">
-                  <span>شماره موبایل تماس</span>
+                  <span>شماره موبایل</span>
                   <input
                     id="seller-phone"
                     name="phone"
@@ -179,7 +176,7 @@ export function SellerView({
               </label>
 
               <label className="form-field">
-                <span>برآورد فروش ماهانه (نمونه)</span>
+                <span>میانگین فروش ماهانه</span>
                 <select value={monthlyVolume} onChange={(e) => setMonthlyVolume(e.target.value)}>
                   <option>زیر ۱۰۰ میلیون تومان</option>
                   <option>۱۰۰ تا ۵۰۰ میلیون تومان</option>
@@ -202,7 +199,7 @@ export function SellerView({
                   </>
                 ) : (
                   <>
-                    ثبت درخواست آزمایشی همکاری
+                    ثبت درخواست آزمایشی
                     <ArrowLeft size={18} aria-hidden="true" />
                   </>
                 )}

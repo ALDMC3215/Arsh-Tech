@@ -325,21 +325,19 @@ export function AuthView({
             <ShieldCheck size={24} aria-hidden="true" />
             <div>
               <AuthHeading id="auth-card-title">
-                {mode === 'login' ? 'ورود آزمایشی به عرش تک' : 'تایید کد ورود آزمایشی'}
+                {mode === 'login' ? 'ورود به عرش تک' : 'تأیید شماره موبایل'}
               </AuthHeading>
               <p>
                 {destination === 'checkout'
-                  ? 'پس از تایید کد، مستقیم به مرحله انتخاب روش پرداخت هدایت می‌شوید.'
-                  : 'پس از تایید کد، به داشبورد حساب کاربری و سفارش‌های خود هدایت می‌شوید.'}
+                  ? 'بعد از ورود، روش پرداخت سفارشتون رو انتخاب کنید.'
+                  : 'برای دیدن سفارش‌ها و اقساطتون وارد حساب کاربری بشید.'}
               </p>
             </div>
           </div>
 
           <div className="demo-info-banner">
-            <strong>راهنمای تست دمو (بدون پیامک واقعی):</strong>
-            <span>
-              شماره نمونه: <bdi dir="ltr">09123456789</bdi> · کد تایید ثابت: <strong className="tabular-nums">۱۲۳۴</strong>
-            </span>
+            <strong>ورود آزمایشی</strong>
+            <span>پیامک ارسال نمی‌شه. کد ورود <bdi dir="ltr">۱۲۳۴</bdi> هست.</span>
           </div>
 
           {mode === 'login' ? (
@@ -372,7 +370,7 @@ export function AuthView({
                   setError('');
                 }}
               >
-                پر کردن خودکار شماره نمونه (09123456789)
+                استفاده از شماره نمونه <bdi dir="ltr">۰۹۱۲۳۴۵۶۷۸۹</bdi>
               </button>
 
               {error && (
@@ -389,7 +387,7 @@ export function AuthView({
                   </>
                 ) : (
                   <>
-                    دریافت کد تایید آزمایشی
+                    ادامه و وارد کردن کد
                     <ArrowLeft size={18} aria-hidden="true" />
                   </>
                 )}
@@ -407,7 +405,7 @@ export function AuthView({
               </div>
 
               <label className="form-field">
-                <span>کد تایید ۴ رقمی (کد دمو: ۱۲۳۴)</span>
+                <span>کد ورود چهاررقمی</span>
                 <input
                   id="otp-code-input"
                   name="otp"
@@ -442,7 +440,7 @@ export function AuthView({
                   </>
                 ) : (
                   <>
-                    تایید کد و ادامه مسیر
+                    تأیید و ورود
                     <ArrowLeft size={18} aria-hidden="true" />
                   </>
                 )}

@@ -6,6 +6,15 @@ import { MerchandiseCard } from './MerchandiseCard';
 
 const DEMO_CATALOG_DELAY_MS = 1500;
 
+export function useCatalogLoading() {
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoading(false), DEMO_CATALOG_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return loading;
+}
+
 interface Props {
   className: string;
   products: Product[];
@@ -16,15 +25,10 @@ interface Props {
 }
 
 export function MerchandiseGrid({ className, products, comparison, onCompare, navigate, carouselLabel }: Props) {
-  const [loading, setLoading] = useState(true);
+  const loading = useCatalogLoading();
   const [edges, setEdges] = useState({ start: true, end: true });
   const gridRef = useRef<HTMLDivElement>(null);
   const gridId = useId();
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setLoading(false), DEMO_CATALOG_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     const grid = gridRef.current;

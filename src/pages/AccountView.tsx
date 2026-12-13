@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import {
   ArrowLeft,
+  CircleUserRound,
+  Headphones,
+  X,
   ArrowRight,
   CheckCircle2,
   CreditCard,
@@ -15,8 +18,7 @@ import {
   Trash2,
   Truck,
 } from 'lucide-react';
-import anime from '../vendor/anime.es.js';
-import { prefersReducedMotion, useViewReveal } from '../lib/motion';
+import { useViewReveal } from '../lib/motion';
 import { formatMoney, formatNumber } from '../lib/pricing';
 import { CreditBreakdownTable } from '../components/ui/CreditBreakdownTable';
 import type { AccountTab, AddressItem, Order, RouteView, UserProfile } from '../types/store';
@@ -45,8 +47,8 @@ export function AccountView({
   onNavigate,
 }: AccountViewProps) {
   const revealRef = useViewReveal<HTMLDivElement>('account');
-  const tabListRef = useRef<HTMLDivElement>(null);
-  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const [addingAddress, setAddingAddress] = useState(false);
+  const addressTrigger = useRef<HTMLButtonElement>(null);
 
   const [nameDraft, setNameDraft] = useState(profile.name);
   const [emailDraft, setEmailDraft] = useState(profile.email);
@@ -61,35 +63,7 @@ export function AccountView({
   useEffect(() => {
     setNameDraft(profile.name);
     setEmailDraft(profile.email);
-  }, [profile]);
-
-  // Animate UI-inspired sliding indicator pill across RTL Radix tabs
-  useEffect(() => {
-    const listEl = tabListRef.current;
-    const indicatorEl = indicatorRef.current;
-    if (!listEl || !indicatorEl) return;
-
-    const activeTrigger = listEl.querySelector<HTMLElement>(`[data-state="active"]`);
-    if (!activeTrigger) return;
-
-    const listRect = listEl.getBoundingClientRect();
-    const triggerRect = activeTrigger.getBoundingClientRect();
-    const leftOffset = triggerRect.left - listRect.left;
-
-    if (prefersReducedMotion()) {
-      indicatorEl.style.width = `${triggerRect.width}px`;
-      indicatorEl.style.transform = `translateX(${leftOffset}px)`;
-      return;
-    }
-
-    anime({
-      targets: indicatorEl,
-      width: triggerRect.width,
-      translateX: leftOffset,
-      duration: 240,
-      easing: 'easeOutCubic',
-    });
-  }, [activeTab]);
+  }, [profile.name, profile.email]);
 
   const activeOrder = orders.find((o) => o.id === selectedOrderId) ?? null;
   const creditOrders = orders.filter((o) => o.method === 'credit');
@@ -125,6 +99,8 @@ export function AccountView({
     setNewAddrLabel('');
     setNewAddrCity('');
     setNewAddrLine('');
+    setAddingAddress(false);
+    addressTrigger.current?.focus();
     setAddrError('');
   }
 
@@ -140,7 +116,7 @@ export function AccountView({
   }
 
   return (
-    <div ref={revealRef} className="page-section">
+    <div ref={revealRef} className="page-section account-page">
       <div className="page-top-bar">
         <button type="button" className="btn btn-quiet" onClick={() => onNavigate({ type: 'home' })}>
           <ArrowRight size={16} aria-hidden="true" />
@@ -154,18 +130,17 @@ export function AccountView({
       </div>
 
       <section className="account-hero-card">
-        <div>
-          <span className="flow-badge">حساب کاربری آزمایشی عرش تک</span>
-          <h1>{profile.name ? `سلام، ${profile.name}` : 'حساب کاربری مشتری'}</h1>
-          <p>
-            شماره موبایل تاییدشده: <bdi dir="ltr">{profile.phone}</bdi> · تعداد سفارش‌های آزمایشی:{' '}
-            <strong className="tabular-nums">{formatNumber(orders.length)}</strong>
-          </p>
+        <div className="member-id">
+          <span className="member-avatar" aria-hidden="true">{Array.from(profile.name.trim())[0] || <CircleUserRound />}</span>
+          <div>
+            <h1>{profile.name ? `سلام، ${profile.name}` : 'حساب کاربری'}</h1>
+            <p><bdi dir="ltr">{profile.phone}</bdi> · حساب آزمایشی</p>
+          </div>
         </div>
         <div className="account-hero-actions">
           <button type="button" className="btn btn-neutral" onClick={() => onNavigate({ type: 'seller' })}>
             <Store size={17} aria-hidden="true" />
-            درخواست همکاری فروشنده
+            فروشنده شوید
           </button>
         </div>
       </section>
@@ -178,19 +153,19 @@ export function AccountView({
           setProfileSaved(false);
         }}
       >
-        <Tabs.List ref={tabListRef} className="account-tab-list" aria-label="بخش‌های حساب کاربری">
-          <span ref={indicatorRef} className="tab-sliding-pill" aria-hidden="true" />
+        <Tabs.List className="account-tab-list" aria-label="بخش‌های حساب کاربری">
+          <span className="tab-sliding-pill" aria-hidden="true" />
           <Tabs.Trigger value="orders" className="account-tab-trigger">
             <Package size={17} aria-hidden="true" />
-            <span>سفارش‌های من ({formatNumber(orders.length)})</span>
+            <span>سفارش‌ها ({formatNumber(orders.length)})</span>
           </Tabs.Trigger>
           <Tabs.Trigger value="credit" className="account-tab-trigger">
             <CreditCard size={17} aria-hidden="true" />
-            <span>خرید اعتباری و اقساط ({formatNumber(creditOrders.length)})</span>
+            <span>اقساط ({formatNumber(creditOrders.length)})</span>
           </Tabs.Trigger>
           <Tabs.Trigger value="profile" className="account-tab-trigger">
             <Settings size={17} aria-hidden="true" />
-            <span>تنظیمات و نشانی‌ها</span>
+            <span>پروفایل و نشانی‌ها</span>
           </Tabs.Trigger>
         </Tabs.List>
 
@@ -433,7 +408,7 @@ export function AccountView({
         <Tabs.Content value="profile" className="account-tab-panel">
           <div className="profile-settings-grid">
             <section className="settings-card" aria-labelledby="profile-info-heading">
-              <h2 id="profile-info-heading">اطلاعات پروفایل مشتری</h2>
+              <h2 id="profile-info-heading"><CircleUserRound size={22} aria-hidden="true" />اطلاعات حساب</h2>
               <form className="form-stack" onSubmit={handleSaveProfile}>
                 <label className="form-field">
                   <span>شماره موبایل تاییدشده</span>
@@ -441,7 +416,7 @@ export function AccountView({
                 </label>
 
                 <label className="form-field">
-                  <span>نام و نام خانوادگی (نمایشی)</span>
+                  <span>نام و نام خانوادگی</span>
                   <input
                     type="text"
                     value={nameDraft}
@@ -468,7 +443,7 @@ export function AccountView({
                 </label>
 
                 <button type="submit" className="btn btn-primary">
-                  ذخیره اطلاعات پروفایل
+                  ذخیره تغییرات
                 </button>
 
                 {profileSaved && (
@@ -480,7 +455,7 @@ export function AccountView({
             </section>
 
             <section className="settings-card" aria-labelledby="addresses-heading">
-              <h2 id="addresses-heading">مدیریت نشانی‌ها</h2>
+              <h2 id="addresses-heading"><MapPin size={22} aria-hidden="true" />نشانی‌های من</h2>
 
               <div className="saved-addresses-list">
                 {profile.addresses.map((addr) => (
@@ -522,8 +497,12 @@ export function AccountView({
                 ))}
               </div>
 
-              <form className="form-stack add-address-form" onSubmit={handleAddAddress} noValidate>
-                <h3>افزودن نشانی جدید (نمونه)</h3>
+              <button type="button" className="btn btn-neutral address-toggle" ref={addressTrigger}
+                aria-expanded={addingAddress} aria-controls="address-form"
+                onClick={() => { setAddingAddress(!addingAddress); setAddrError(''); }}>
+                {addingAddress ? <><X size={17} aria-hidden="true" /> بستن فرم</> : <><Plus size={17} aria-hidden="true" /> افزودن نشانی جدید</>}
+              </button>
+              <form id="address-form" hidden={!addingAddress} className="form-stack add-address-form" onSubmit={handleAddAddress} noValidate>
                 <div className="two-col-fields">
                   <label className="form-field">
                     <span>عنوان نشانی</span>
@@ -560,9 +539,8 @@ export function AccountView({
                   </p>
                 )}
 
-                <button type="submit" className="btn btn-neutral">
-                  <Plus size={16} aria-hidden="true" />
-                  افزودن نشانی به فهرست
+                <button type="submit" className="btn btn-primary">
+                  ثبت نشانی پیش‌فرض
                 </button>
               </form>
             </section>
@@ -570,11 +548,7 @@ export function AccountView({
 
           <div className="account-quick-links">
             <button type="button" className="btn btn-neutral" onClick={() => onNavigate({ type: 'info', topic: 'support' })}>
-              دسترسی به پشتیبانی عرش تک
-            </button>
-            <button type="button" className="btn btn-neutral" onClick={() => onNavigate({ type: 'seller' })}>
-              <Store size={16} aria-hidden="true" />
-              درخواست همکاری به‌عنوان فروشنده
+              <Headphones size={18} aria-hidden="true" /> پشتیبانی عرش تک
             </button>
           </div>
         </Tabs.Content>

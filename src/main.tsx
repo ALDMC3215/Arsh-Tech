@@ -5,6 +5,8 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/market.css';
+import './styles/credit-selection.css';
+import './styles/customer.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

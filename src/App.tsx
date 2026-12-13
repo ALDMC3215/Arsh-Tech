@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowLeftRight, X } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { prefersReducedMotion } from './lib/motion';
+import { ArrowLeft, ArrowLeftRight, Headset, X } from 'lucide-react';
 import {
   defaultDemoAddresses,
   getCartLines,
@@ -14,21 +16,12 @@ import {
 } from './lib/pricing';
 import { StoreFooter } from './components/layout/StoreFooter';
 import { StoreHeader } from './components/layout/StoreHeader';
-import { AccountView } from './pages/AccountView';
 import { CatalogView } from './pages/CatalogView';
 import { StorefrontHome } from './pages/StorefrontHome';
 import { StoreLink } from './components/ui/StoreLink';
 import { readRoute, routeHref } from './lib/routes';
-import {
-  AuthView,
-  CartView,
-  CheckoutView,
-  OrderSuccessView,
-} from './pages/CheckoutFlowViews';
-import { CompareView } from './pages/CompareView';
 import { CreditGuideView, InfoTopicView } from './pages/GuideAndInfoView';
 import { ProductDetailView } from './pages/ProductDetailView';
-import { SellerView } from './pages/SellerView';
 import type {
   AccountTab,
   AddressItem,
@@ -40,6 +33,23 @@ import type {
   SellerApplication,
   UserProfile,
 } from './types/store';
+
+const AccountView = lazy(() => import('./pages/AccountView').then(m => ({default:m.AccountView})));
+const CompareView = lazy(() => import('./pages/CompareView').then(m => ({default:m.CompareView})));
+const SellerView = lazy(() => import('./pages/SellerView').then(m => ({default:m.SellerView})));
+const checkout = () => import('./pages/CheckoutFlowViews');
+const CartView = lazy(() => checkout().then(m => ({default:m.CartView})));
+const AuthView = lazy(() => checkout().then(m => ({default:m.AuthView})));
+const CheckoutView = lazy(() => checkout().then(m => ({default:m.CheckoutView})));
+const OrderSuccessView = lazy(() => checkout().then(m => ({default:m.OrderSuccessView})));
+
+function PageTitle({view}: {view: RouteView}) {
+  useEffect(() => {
+    const title = document.querySelector<HTMLHeadingElement>('main h1')?.textContent?.trim();
+    document.title = view.type === 'home' || !title ? 'عرش تک | فروشگاه و خرید اعتباری' : title + ' | عرش تک';
+  }, [view]);
+  return null;
+}
 
 export function App() {
   const [view, setView] = useState<RouteView>(() => readRoute(window.location));
@@ -73,28 +83,32 @@ export function App() {
     return () => window.removeEventListener('popstate', onBackOrForward);
   }, []);
 
-  useEffect(() => {
-    const title = document.querySelector<HTMLHeadingElement>('main h1')?.textContent?.trim();
-    document.title = view.type === 'home' || !title ? 'عرش تک | فروشگاه و خرید اعتباری' : title + ' | عرش تک';
-  }, [view]);
-
   function navigate(nextView: RouteView, resetScroll = true) {
     const target = routeHref(nextView);
     if (target !== window.location.pathname + window.location.search) {
       window.history.pushState(null, '', target);
     }
+    if (resetScroll && document.startViewTransition && !prefersReducedMotion() &&
+        ['home','catalog','product','guide','info','compare','cart'].includes(nextView.type)) {
+      document.startViewTransition(() => {
+        flushSync(() => setView(nextView));
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        focusPageTitle();
+      });
+      return;
+    }
     setView(nextView);
     if (resetScroll) {
       window.scrollTo({ top: 0, behavior: 'instant' });
-      if (nextView.type === 'home' || nextView.type === 'catalog' || nextView.type === 'product' || nextView.type === 'guide') {
-        window.requestAnimationFrame(() => {
-          const heading = document.querySelector<HTMLHeadingElement>('main h1');
-          if (heading) {
-            heading.tabIndex = -1;
-            heading.focus({ preventScroll: true });
-          }
-        });
-      }
+      window.requestAnimationFrame(focusPageTitle);
+    }
+  }
+
+  function focusPageTitle() {
+    const heading = document.querySelector<HTMLHeadingElement>('main h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
     }
   }
 
@@ -394,7 +408,7 @@ export function App() {
       );
     }
     if (view.type === 'home') {
-      return <StorefrontHome comparison={comparison} onToggleCompare={handleToggleCompare} onNavigate={navigate} />;
+      return <StorefrontHome onSearch={handleSearch} comparison={comparison} onToggleCompare={handleToggleCompare} onNavigate={navigate} />;
     }
     return <MissingPage navigate={navigate} />;
   }
@@ -417,11 +431,35 @@ export function App() {
         onNavigate={navigate}
       />
 
-      <main id="main-content" className="container main-content">
-        {renderMainContent()}
+      <main id="main-content" className={view.type === 'home' ? 'main-content' : 'container main-content'}>
+        <Suspense fallback={<div className="market-empty" role="status">در حال بارگذاری…</div>}>
+          {renderMainContent()}
+          <PageTitle view={view} />
+        </Suspense>
       </main>
 
       <StoreFooter onNavigate={navigate} />
+      <button className="support-fab" type="button" aria-label="پشتیبانی و راهنمای خرید" popoverTarget="support-options">
+        <Headset size={25} aria-hidden />
+      </button>
+      <aside id="support-options" popover="auto" aria-label="پشتیبانی عرش تک">
+        <div>
+          <strong>چطور می‌تونیم کمکت کنیم؟</strong>
+          <button type="button" aria-label="بستن پشتیبانی" popoverTarget="support-options" popoverTargetAction="hide">
+            <X size={18} aria-hidden />
+          </button>
+        </div>
+        {([
+          ['راهنمای خرید اعتباری', { type: 'guide' }],
+          ['ارسال و تحویل سفارش', { type: 'info', topic: 'shipping' }],
+          ['راه‌های ارتباط با پشتیبانی', { type: 'info', topic: 'support' }],
+        ] as const).map(([label, destination]) => (
+          <button key={label} type="button" onClick={event => {
+            event.currentTarget.closest('aside')?.hidePopover();
+            navigate(destination);
+          }}>{label}<ArrowLeft size={16} aria-hidden /></button>
+        ))}
+      </aside>
 
       {showCompareBar && (
         <aside className="compare-dock" aria-label="نوار مقایسه کالاهای منتخب">

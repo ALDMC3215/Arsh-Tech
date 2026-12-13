@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ChevronLeft, SearchX, SlidersHorizontal } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ArrowDownWideNarrow, Check, ChevronDown, ChevronLeft, Coins, HeartPulse, Laptop, LayoutGrid, SearchX, SlidersHorizontal, Sofa, Wrench, X } from 'lucide-react';
 import { categories, filterCatalogProducts } from '../data/catalog';
 import { formatNumber } from '../lib/pricing';
 import type { CatalogRoute } from '../lib/routes';
@@ -10,6 +10,11 @@ import { StoreLink } from '../components/ui/StoreLink';
 const departmentArt = {
   digital: 'ideapad', gold: 'coin', building: 'drill', home: 'ava', care: 'laser-care',
 } as const;
+
+const categoryIcons = { digital: Laptop, gold: Coins, building: Wrench, home: Sofa, care: HeartPulse };
+const sortOptions: Record<SortOrder, string> = {
+  featured: 'پیشنهادی', low: 'ارزان‌ترین', high: 'گران‌ترین', credit: 'اولویت خرید اعتباری',
+};
 
 interface Props {
   route: CatalogRoute;
@@ -22,6 +27,7 @@ interface Props {
 export function CatalogView({ route, comparison, onToggleCompare, onUpdateFilters, onNavigate }: Props) {
   const { category, query = '', sort = 'featured', creditOnly = false, offersOnly = false, availableOnly = false } = route;
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterToggle = useRef<HTMLButtonElement>(null);
   const department = categories.find(item => item.id === category);
   const results = filterCatalogProducts(category ?? 'all', query, creditOnly, offersOnly, sort)
     .filter(product => !availableOnly || product.available);
@@ -29,7 +35,7 @@ export function CatalogView({ route, comparison, onToggleCompare, onUpdateFilter
     : department?.name ?? (offersOnly ? 'پیشنهادهای ویژه' : creditOnly ? 'کالاهای اعتباری' : 'همه کالاها');
   const filterCount = Number(creditOnly) + Number(offersOnly) + Number(availableOnly);
   const update = (change: Partial<CatalogRoute>) => onUpdateFilters({ ...route, ...change });
-  const clear = () => onUpdateFilters({ type: 'catalog', category, query });
+  const clear = () => update({ availableOnly: false, creditOnly: false, offersOnly: false });
   const filters = [
     { key: 'availableOnly', checked: availableOnly, label: 'فقط کالاهای موجود' },
     { key: 'creditOnly', checked: creditOnly, label: 'خرید اعتباری' },
@@ -54,36 +60,62 @@ export function CatalogView({ route, comparison, onToggleCompare, onUpdateFilter
 
       <div className="market-catalog-layout">
         <aside className="market-filter-panel" aria-label="فیلترها و دسته‌بندی">
-          <button className="market-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="catalog-filter-content" onClick={() => setFiltersOpen(!filtersOpen)}>
+          <button ref={filterToggle} className="market-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="catalog-filter-content" onClick={() => setFiltersOpen(!filtersOpen)}>
             <SlidersHorizontal size={18} aria-hidden="true" /> فیلترها{filterCount > 0 ? ` (${formatNumber(filterCount)})` : ''}
+            <ChevronDown size={17} aria-hidden="true" />
           </button>
           <div id="catalog-filter-content" className={filtersOpen ? 'market-filter-content is-open' : 'market-filter-content'}>
             <div className="market-filter-heading">
-              <h2>فیلترها</h2>
-              {(filterCount > 0 || sort !== 'featured') && <button type="button" onClick={clear}>پاک کردن</button>}
+              <h2><SlidersHorizontal size={19} aria-hidden="true" /> فیلترها</h2>
+              {filterCount > 0 && <button type="button" onClick={clear}>پاک کردن</button>}
             </div>
             <fieldset>
               <legend>وضعیت و نوع خرید</legend>
               {filters.map(filter => <label key={filter.key}>
-                <input type="checkbox" checked={filter.checked} onChange={event => update({ [filter.key]: event.target.checked })} />
                 {filter.label}
+                <input type="checkbox" role="switch" checked={filter.checked} onChange={event => update({ [filter.key]: event.target.checked })} />
               </label>)}
             </fieldset>
             <nav className="market-filter-categories" aria-label="فهرست دسته‌ها">
               <h3>دسته‌بندی</h3>
-              <StoreLink to={{ type: 'catalog' }} navigate={onNavigate} aria-current={!category && !query ? 'page' : undefined}>همه کالاها</StoreLink>
-              {categories.map(item => <StoreLink key={item.id} to={{ type: 'catalog', category: item.id }} navigate={onNavigate} aria-current={category === item.id ? 'page' : undefined}>{item.name}<ChevronLeft size={14} aria-hidden="true" /></StoreLink>)}
+              <StoreLink to={{ ...route, category: undefined }} navigate={onNavigate} aria-current={!category ? 'page' : undefined}>
+                <LayoutGrid size={18} aria-hidden="true" />همه کالاها<ChevronLeft size={15} aria-hidden="true" />
+              </StoreLink>
+              {categories.map(item => {
+                const Icon = categoryIcons[item.id];
+                return <StoreLink key={item.id} to={{ ...route, category: item.id }} navigate={onNavigate} aria-current={category === item.id ? 'page' : undefined}>
+                  <Icon size={18} aria-hidden="true" />{item.name}<ChevronLeft size={15} aria-hidden="true" />
+                </StoreLink>;
+              })}
             </nav>
+            <button type="button" className="market-show-results btn btn-primary" onClick={() => {
+              setFiltersOpen(false);
+              filterToggle.current?.focus({ preventScroll: true });
+              filterToggle.current?.scrollIntoView({ block: 'start' });
+            }}>
+              نمایش {formatNumber(results.length)} نتیجه
+            </button>
           </div>
         </aside>
 
         <section className="market-results" aria-label="فهرست محصولات">
-          <div className="market-sortbar">
-            <label><span>مرتب‌سازی</span><select value={sort} onChange={event => update({ sort: event.target.value as SortOrder })}>
-              <option value="featured">پیشنهادی</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option><option value="credit">اولویت خرید اعتباری</option>
-            </select></label>
-            {filters.filter(filter=>filter.checked).map(filter => <button key={filter.key} type="button" onClick={() => update({ [filter.key]: false })} aria-label={`حذف فیلتر ${filter.label}`}>{filter.label} <span aria-hidden="true">×</span></button>)}
+          <div className="market-sortbar" role="group" aria-label="مرتب‌سازی">
+            <span><ArrowDownWideNarrow size={19} aria-hidden="true" />مرتب‌سازی</span>
+            <div>
+              {(Object.keys(sortOptions) as SortOrder[]).map(key => (
+                <button type="button" key={key} aria-pressed={sort === key} onClick={() => sort !== key && update({ sort: key })}>
+                  {sort === key && <Check size={15} aria-hidden="true" />}{sortOptions[key]}
+                </button>
+              ))}
+            </div>
           </div>
+          {filterCount > 0 && <div className="market-filter-chips">
+            {filters.filter(filter => filter.checked).map(filter => (
+              <button key={filter.key} type="button" onClick={() => update({ [filter.key]: false })} aria-label={`حذف فیلتر ${filter.label}`}>
+                {filter.label}<X size={15} aria-hidden="true" />
+              </button>
+            ))}
+          </div>}
           <MerchandiseGrid key={query} className="market-result-grid" products={results} comparison={comparison} onCompare={onToggleCompare} navigate={onNavigate} />
           {!results.length && <div className="market-empty">
             <SearchX size={31} aria-hidden="true" />

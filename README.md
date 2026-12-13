@@ -4,6 +4,8 @@
 
 ## اجرای لوکال
 
+در ویندوز با اجرای `Open-Arsh.cmd` پیش‌نمایش در مرورگر باز می‌شود. برای استفاده از ترمینال، فرمان‌های زیر را در پوشه پروژه اجرا کنید.
+
 ```powershell
 npm install
 npm run dev
@@ -16,6 +18,10 @@ npm run dev
 ```powershell
 npm run build
 ```
+
+برای ساخت پیش‌نمایش مستقل، `node build-offline.mjs` را اجرا کنید و فایل `Arsh-Preview.html` را در مرورگر باز کنید. این فایل تولیدی در مخزن ثبت نمی‌شود.
+
+نسخه عمومی با فونت وزیرمتن اجرا می‌شود. اگر فایل‌های یکان‌بخ در `public/fonts/yekan-bakh/` موجود باشند، همان وزن‌ها در اجرای محلی استفاده می‌شوند. این پوشه در گیت نادیده گرفته می‌شود.
 
 ## مسیر پیشنهادی تست UI/UX
 
@@ -30,13 +36,15 @@ npm run build
 
 - `src/types/store.ts`: تعریف تایپ‌های دامنه فروشگاه، سبد، طرح اعتباری، سفارش و حساب کاربری.
 - `src/lib/routes.ts`: آدرس مستقل خانه، دسته‌ها، کالا، جست‌وجو و صفحات خرید. فیلترها و مرتب‌سازی در آدرس فهرست ذخیره می‌شوند.
-- `src/lib/pricing.ts`: منبع واحد محاسبه اقساط (`calculateCreditPlan` و `evaluateCartCredit`) برای هماهنگی کامل ارقام در هیرو، کارت محصول، جزئیات، مقایسه، سبد، تسویه و حساب کاربری.
+- `src/lib/pricing.ts`: منبع واحد محاسبه اقساط (`calculateCreditPlan` و `evaluateCartCredit`) برای هماهنگی کامل ارقام در منتخب خرید اعتباری، کارت محصول، جزئیات، مقایسه، سبد، تسویه و حساب کاربری.
 - `src/lib/motion.ts`: کنترل ورود عناصر، شمارنده عددی و جابه‌جایی تب‌ها با Anime.js و پشتیبانی از `prefers-reduced-motion`.
-- `src/data/catalog.ts`: داده‌های نمونه دسته‌بندی‌ها، ۱۱ محصول با تصاویر استودیویی هماهنگ در `public/images/products/` و توابع فیلتر و ذخیره‌سازی سبد.
+- `src/data/catalog.ts`: داده‌های نمونه دسته‌بندی‌ها، کالاها و خدمات همراه با تصاویر در `public/images/products/` و توابع فیلتر و ذخیره‌سازی سبد.
 - `src/components/hero/`: صحنه سه‌بعدی lazy-loaded (`HeroThreeScene.tsx`) با جایگزین موبایل/Reduced Motion (`HeroSplitVisualizer.tsx`).
 - `src/components/ui/`: کامپوننت‌های مشترک (`SpotlightCard`, `NumberTicker`, `FlowStepper`, `StatusBadges`, `CreditBreakdownTable`, `ProductMedia`).
-- `src/components/layout/`: هدر جست‌وجو و ناوبری (`StoreHeader.tsx`) و فوتر کامل (`StoreFooter.tsx`).
+- `src/components/layout/`: هدر ناوبری و منوی کاربری (`StoreHeader.tsx`) و فوتر کامل (`StoreFooter.tsx`).
 - `src/pages/`: صفحه خانه (`StorefrontHome`)، فهرست کالا و دسته‌ها (`CatalogView`)، جزئیات کالا، مقایسه، خرید، حساب، فروشندگی و راهنما.
 - `src/styles/`: سیستم طراحی عرش تک با رنگ‌های رسمی `#2c2b7c` و `#ffc20e` (`tokens.css`, `base.css`, `components.css`).
+
+کامپوننت‌های Spotlight Card و Glare Hover از [React Bits](https://github.com/DavidHDev/react-bits) در رابط فروشگاه به کار رفته‌اند. [متن مجوز](public/react-bits-license.txt)
 
 > **محدودیت دمو:** تمامی مبالغ، اقساط، پیامک کد ورود، اعتباردهنده و درگاه پرداخت صرفاً داده آزمایشی هستند و به سرویس بانکی یا پیامکی واقعی متصل نیستند.

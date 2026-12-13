@@ -3,8 +3,8 @@ import { ArrowDown, ArrowLeft, ArrowRight, Calculator, ChevronDown, CreditCard, 
 import { infoTopics, products } from '../data/catalog';
 import { HeroSplitVisualizer } from '../components/hero/HeroSplitVisualizer';
 import { useViewReveal } from '../lib/motion';
-import { formatMoney, formatNumber } from '../lib/pricing';
-import { CreditBreakdownTable } from '../components/ui/CreditBreakdownTable';
+import { calculateCreditPlan, formatMoney, formatNumber } from '../lib/pricing';
+import GlareHover from '../vendor/react-bits/GlareHover';
 import type { InfoTopic, RouteView } from '../types/store';
 
 interface GuideViewProps {
@@ -25,6 +25,7 @@ const maximumPrice = 60000000;
 export function CreditGuideView({ onNavigate, onExploreCreditProducts }: GuideViewProps) {
   const revealRef = useViewReveal<HTMLDivElement>('guide');
   const [samplePrice, setSamplePrice] = useState(32900000);
+  const plan = calculateCreditPlan(samplePrice);
   const [showExample, setShowExample] = useState(false);
 
   return (
@@ -43,8 +44,8 @@ export function CreditGuideView({ onNavigate, onExploreCreditProducts }: GuideVi
           <a className="btn btn-primary" href="#guide-steps">مسیر خرید در ۴ گام <ArrowDown size={17} aria-hidden="true" /></a>
         </div>
         <div className="credit-guide-facts" aria-label="شرایط خرید آزمایشی">
-          <div><strong>۲۵٪</strong><span>پیش‌پرداخت</span></div>
-          <div><strong>۴ قسط</strong><span>تعداد قسط‌ها</span></div>
+          <GlareHover variant="sheen" glareOpacity={0.28} rimGlint={false}><strong>۲۵٪</strong><span>پیش‌پرداخت</span></GlareHover>
+          <GlareHover variant="sheen" glareOpacity={0.28} rimGlint={false}><strong>۴ قسط</strong><span>تعداد قسط‌ها</span></GlareHover>
         </div>
       </section>
 
@@ -62,12 +63,12 @@ export function CreditGuideView({ onNavigate, onExploreCreditProducts }: GuideVi
       </section>
 
       <section className="credit-guide-section credit-guide-calculator" aria-labelledby="calc-heading">
-        <div className="calc-head"><Calculator size={24} aria-hidden="true" /><h2 id="calc-heading">ماشین‌حساب اقساط</h2></div>
         <div className="credit-guide-calculator-layout">
           <div className="calc-controls">
-            <p>قیمت نقدی رو تغییر بدید تا پیش‌پرداخت و اقساط با فرمول دمو محاسبه بشن.</p>
+            <div className="calc-head"><Calculator size={25} aria-hidden="true" /><h2 id="calc-heading">ماشین‌حساب اقساط</h2></div>
+            <p>قیمت کالا رو انتخاب کنید تا مبلغ هر قسط رو ببینید.</p>
             <div className="range-field" style={{ '--range-fill': `${(samplePrice - minimumPrice) / (maximumPrice - minimumPrice) * 100}%` } as CSSProperties}>
-              <label htmlFor="credit-guide-price">قیمت نقدی فرضی <strong className="tabular-nums">{formatMoney(samplePrice)}</strong></label>
+              <label htmlFor="credit-guide-price">قیمت نقدی <strong className="tabular-nums">{formatMoney(samplePrice)}</strong></label>
               <input
                 id="credit-guide-price"
                 type="range"
@@ -83,13 +84,30 @@ export function CreditGuideView({ onNavigate, onExploreCreditProducts }: GuideVi
                 <span>{formatMoney(maximumPrice)}</span>
               </div>
             </div>
+            <div className="price-presets" role="group" aria-label="قیمت‌های پیشنهادی به تومان">
+              {[5, 10, 20, 40].map(millions => (
+                <button type="button" key={millions} aria-pressed={samplePrice === millions * 1000000}
+                  onClick={() => setSamplePrice(millions * 1000000)}>{formatNumber(millions)} میلیون</button>
+              ))}
+            </div>
+          </div>
+          <div className="plan-preview tabular-nums">
+            <span>{formatNumber(plan.months)} قسط ماهانه، هر قسط</span>
+            <output htmlFor="credit-guide-price" aria-label="مبلغ هر قسط">{formatNumber(plan.installment)} <small>تومان</small></output>
+            <dl>
+              <div><dt>پیش‌پرداخت ({formatNumber(plan.depositRate * 100)}٪)</dt><dd>{formatMoney(plan.deposit)}</dd></div>
+              <div><dt>تفاوت با خرید نقدی</dt><dd>{formatMoney(plan.difference)}</dd></div>
+              <div><dt>جمع کل پرداختی</dt><dd>{formatMoney(plan.total)}</dd></div>
+            </dl>
+            <small>محاسبه آزمایشی با شرایط {plan.lenderName}</small>
+          </div>
+          <div className="calc-action">
             <button type="button" className="btn btn-primary btn-lg" onClick={onExploreCreditProducts}>
               <CreditCard size={18} aria-hidden="true" />
-              مشاهده کالاهای مشمول خرید اعتباری
+              مشاهده کالاهای اعتباری
               <ArrowLeft size={18} aria-hidden="true" />
             </button>
           </div>
-          <CreditBreakdownTable cashPrice={samplePrice} showCashRow title="نتیجه محاسبه با فرمول دمو" />
         </div>
       </section>
       <details className="credit-guide-section market-credit-example" onToggle={event => setShowExample(event.currentTarget.open)}>
